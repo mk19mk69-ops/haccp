@@ -1057,6 +1057,25 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
         </div>
         <p style="font-size:11px;color:var(--cgr);margin-top:8px">Remplit les jours manquants avec des valeurs aléatoires conformes.</p>
       </div>
+      <div class="pcard" id="pcard-congel">
+        <div class="pct"><i class="ti ti-snowflake" style="color:var(--cb)"></i> Congélation / décongélation</div>
+        <p style="font-size:12px;color:var(--cgr);margin-bottom:12px">Congeler à -18 °C minimum. Conservation conseillée : 3 mois. Ne jamais recongeler une viande décongelée.</p>
+        <div class="pfg pg4">
+          <div class="pfi"><label>Date congélation</label><input type="date" id="cg-date" oninput="pCgCalcDlc()"></div>
+          <div class="pfi"><label>Produit</label><input type="text" id="cg-produit" placeholder="ex : basse de veau"></div>
+          <div class="pfi"><label>Poids (kg)</label><input type="number" id="cg-poids" step="0.1" placeholder="ex : 5"></div>
+          <div class="pfi"><label>Temp. congélation (°C)</label><input type="number" id="cg-temp" step="0.1" placeholder="-18 ou moins"></div>
+        </div>
+        <div class="pfg pg3" style="margin-top:8px">
+          <div class="pfi"><label>Lot de réception</label><input type="text" id="cg-lot" placeholder="ex : cou04122026"></div>
+          <div class="pfi"><label>Fournisseur</label><input type="text" id="cg-fourn" placeholder="ex : Socopa"></div>
+          <div class="pfi"><label>Date limite (auto +3 mois)</label><input type="date" id="cg-dlc"></div>
+        </div>
+        <div class="pbr"><button class="pbtn pbb" onclick="pEnregistrerCongel()"><i class="ti ti-plus"></i> Enregistrer la congélation</button></div>
+        <div class="pct" style="margin-top:16px"><i class="ti ti-list" style="color:var(--cb)"></i> Stock congelé</div>
+        <div class="ptw"><table class="pdt"><thead><tr><th>Congelé le</th><th>Produit</th><th>Poids</th><th>Lot</th><th>Fournisseur</th><th>T°</th><th>Date limite</th><th>État</th><th></th></tr></thead><tbody id="pcongel-tbody"></tbody></table></div>
+      </div>
+
       <div class="pcard">
         <div class="pct"><i class="ti ti-bottle" style="color:var(--cg)"></i> Produits de nettoyage</div>
         <p style="font-size:12px;color:var(--cgr);margin-bottom:12px">Registre des produits désinfectants — nom, fournisseur, dosage.</p>
@@ -1268,6 +1287,7 @@ function getOrigine(fourn,produit){
 
 // ===== ÉTAT =====
 var curType='viande';
+var dbCongel=[],dbDecongel=[];
 var dbReceptions=[],dbNettoyages=[],dbNonconfs=[],dbAlgos=[],dbTemps={},dbNuisibles=[],dbHaches=[],dbFabrications=[];
 var nzEmpState={},pnzState={};
 var curAppareil=null;
@@ -1330,7 +1350,9 @@ async function init(){
   try{
     var r=await Promise.all([sbGetAll('receptions'),sbGetAll('nettoyages'),sbGetAll('nonconformites'),sbGetAll('allergenes'),sbGetAll('temperatures'),sbGetAll('produits_nettoyage')]);
     var allRecs=Array.isArray(r[0])?r[0]:[];
-    dbReceptions=allRecs.filter(function(x){return x.type!=='fabrication'&&x.type!=='hache';});
+    dbReceptions=allRecs.filter(function(x){return x.type!=='fabrication'&&x.type!=='hache'&&x.type!=='congelation'&&x.type!=='decongelation';});
+    dbCongel=allRecs.filter(function(x){return x.type==='congelation';});
+    dbDecongel=allRecs.filter(function(x){return x.type==='decongelation';});
     var dbFabDB=allRecs.filter(function(x){return x.type==='fabrication';}).map(function(x){try{var o=JSON.parse(x.obs||'{}');return{id:x.id,date:x.date,produit:x.produit,poids:x.poids,dlc:o.dlc||'',responsable:o.resp||'',lot_fab:o.lot_fab||x.lot||'',cond:o.cond||'frais',sv:o.sv||null,dlc_lib:o.dlc_lib||'',dlc_temp:o.dlc_temp||'',viandes:o.viandes||[],ingredients:o.ingredients||[],allergenes:o.allergenes||[],obs:''};}catch(e){return{id:x.id,date:x.date,produit:x.produit,poids:x.poids,dlc:'',responsable:'',viandes:[],ingredients:[],allergenes:[],obs:''};} });
     var dbHacheDB=allRecs.filter(function(x){return x.type==='hache';});
     // Injecter historiques
@@ -2522,8 +2544,76 @@ function pExportDossierComplet(){
   dl(txt,'dossier_haccp_'+today+'.txt');
 }
 
+
+// ===== CONGÉLATION ADMIN =====
+function pCgCalcDlc(){
+  var d=document.getElementById('cg-date');var l=document.getElementById('cg-dlc');
+  if(!d||!l||!d.value)return;
+  var p=d.value.split('-');var x=new Date(parseInt(p[0]),parseInt(p[1])-1+3,parseInt(p[2]));
+  l.value=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+}
+function pCgFr(iso){if(!iso)return'';var p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function pCgIso(fr){if(!fr)return'';var p=fr.split('/');return p[2]+'-'+p[1]+'-'+p[0];}
+function pFilterCongel(){
+  var tb=document.getElementById('pcongel-tbody');if(!tb)return;
+  var dd=document.getElementById('cg-date');if(dd&&!dd.value){dd.value=today;pCgCalcDlc();}
+  var sortis={};dbDecongel.forEach(function(d){var o={};try{o=JSON.parse(d.obs||'{}');}catch(e){}if(o.key)sortis[o.key]=d.date;});
+  if(!dbCongel.length){tb.innerHTML='<tr><td colspan="9" class="pemp">Aucune congélation enregistrée</td></tr>';return;}
+  var now=new Date();now.setHours(0,0,0,0);
+  tb.innerHTML=dbCongel.slice(0,200).map(function(c,i){
+    var o={};try{o=JSON.parse(c.obs||'{}');}catch(e){}
+    var key=o.key||('i'+i);var sortie=sortis[key];
+    var etat,coul='var(--cgd)';
+    if(sortie){etat='Décongelé le '+sortie;coul='var(--cgr)';}
+    else{
+      var dl=o.dlc?new Date(pCgIso(o.dlc)):null;
+      if(dl){var j=Math.round((dl-now)/86400000);
+        if(j<0){etat='⚠️ Dépassé de '+(-j)+' j';coul='var(--cr)';}
+        else if(j<=15){etat='⚠️ '+j+' j restants';coul='var(--co)';}
+        else etat='En stock';}
+      else etat='En stock';
+    }
+    var act=sortie?'':'<button class="pbtn pbb" style="padding:4px 8px;font-size:11px" onclick="pDecongeler(\''+key+'\')">Décongeler</button>';
+    var sup=c.id?' <button class="pbtn" style="padding:4px 8px;font-size:11px;background:#eee" onclick="pSupprCongel(\''+c.id+'\')">✕</button>':'';
+    return'<tr><td style="white-space:nowrap">'+c.date+'</td><td>'+(c.produit||'—')+'</td><td>'+(c.poids?c.poids+' kg':'-')+'</td><td style="font-size:10px"><span class="bd blot">'+(c.lot||'—')+'</span></td><td>'+(c.fourn||'—')+'</td><td>'+(c.temp!=null?c.temp+'°C':'-')+'</td><td style="white-space:nowrap">'+(o.dlc||'—')+'</td><td style="font-size:11px;font-weight:600;color:'+coul+'">'+etat+'</td><td style="white-space:nowrap">'+act+sup+'</td></tr>';
+  }).join('');
+}
+async function pEnregistrerCongel(){
+  var date=document.getElementById('cg-date').value;
+  var produit=document.getElementById('cg-produit').value.trim();
+  var poids=document.getElementById('cg-poids').value;
+  var temp=document.getElementById('cg-temp').value;
+  var lot=document.getElementById('cg-lot').value.trim();
+  var fourn=document.getElementById('cg-fourn').value.trim();
+  var dlc=document.getElementById('cg-dlc').value;
+  if(!date){toast('Date obligatoire','ko');return;}
+  if(!produit){toast('Produit obligatoire','ko');return;}
+  if(!poids){toast('Poids obligatoire','ko');return;}
+  if(temp!==''&&parseFloat(temp)>-18){toast('Température trop haute : -18°C maximum','ko');return;}
+  var key='cg'+Date.now();
+  var r={type:'congelation',date:pCgFr(date),fourn:fourn||'—',produit:produit,poids:parseFloat(poids)||null,temp:temp===''?null:parseFloat(temp),lot:lot||('CG'+pCgFr(date).replace(/\//g,'')),origine:'France',obs:JSON.stringify({key:key,dlc:pCgFr(dlc),resp:'Équipe'})};
+  setSyncStatus('syncing');await sbInsert('receptions',r);
+  dbCongel.unshift(r);pFilterCongel();
+  ['cg-produit','cg-poids','cg-temp','cg-lot','cg-fourn'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+  toast('Congélation enregistrée !');
+}
+async function pDecongeler(key){
+  if(!confirm('Décongeler ce produit ? Il ne pourra plus être recongelé.'))return;
+  var c=null;dbCongel.forEach(function(x,i){var o={};try{o=JSON.parse(x.obs||'{}');}catch(e){}if((o.key||('i'+i))===key)c=x;});
+  var r={type:'decongelation',date:new Date().toLocaleDateString('fr-FR'),fourn:c?c.fourn:'—',produit:c?c.produit:'',poids:c?c.poids:null,temp:null,lot:c?c.lot:'',origine:'France',obs:JSON.stringify({key:key,resp:'Équipe'})};
+  setSyncStatus('syncing');await sbInsert('receptions',r);
+  dbDecongel.unshift(r);pFilterCongel();
+  toast('Décongélation enregistrée — utiliser sous 24 à 48 h');
+}
+async function pSupprCongel(id){
+  if(!confirm('Supprimer cette ligne de congélation ?'))return;
+  await sbDelete('receptions',id);
+  dbCongel=dbCongel.filter(function(x){return x.id!==id;});pFilterCongel();
+  toast('Ligne supprimée');
+}
 // ===== ADMIN ADMIN =====
 function pBuildAdminView(){
+  pFilterCongel();
   var fin=new Date();var count=0;var cur=new Date(DATE_DEBUT_ACTIF);
   var datesAvecTemp=new Set(dbTemps['chambre'].map(function(r){return r.date;}));
   while(cur<=fin){if([2,3,4,5,6].includes(cur.getDay())&&!datesAvecTemp.has(cur.toLocaleDateString('fr-FR')))count++;cur.setDate(cur.getDate()+1);}
