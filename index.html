@@ -1558,7 +1558,32 @@ function getZonesManquantes(){
       manquantes.push({nom:zone.nom,icon:zone.icon||'⬜',fait:count,attendu:freq,freq:freq});
     }
   });
+  // Zones hebdomadaires (mardi) ou mensuelles (1er mardi du mois)
+  var nowZ=new Date();
+  if(nowZ.getDay()===2){
+    var liste=nowZ.getDate()<=7?NZ_MENSUEL:NZ_HEBDO;
+    var typ=nowZ.getDate()<=7?'mensuel':'hebdo';
+    liste.forEach(function(zid){
+      var zone=NZZ.find(function(z){return z.id===zid;});
+      if(!zone)return;
+      var c2=nzAujourd.filter(function(n){return n.zones&&n.zones.includes(zone.nom);}).length;
+      if(c2<1)manquantes.push({nom:zone.nom,icon:zone.icon||'⬜',fait:c2,attendu:1,freq:1,type:typ});
+    });
+  }
   return manquantes;
+}
+// État du rappel pour une zone : 0 = rien, 1 = rappel, 2 = alerte
+function etatRappelZone(m){
+  var now=new Date();var t=now.getHours()+now.getMinutes()/60;
+  if(t>=20)return 0;
+  if(m.type){return t>=9?1:0;}                       // hebdo / mensuel : rappel dès 9h
+  if(m.freq>=2){
+    if(t>=17)return t>=18?2:1;                       // 2e passage : rappel 17h, alerte 18h
+    if(t>=13)return m.fait<1?2:0;                    // 1er passage : alerte dès 13h
+    if(t>=11.5)return m.fait<1?1:0;                  // 1er passage : à faire entre 11h30 et 13h
+    return 0;
+  }
+  return (t>=16.5&&t<=18.5)?2:0;                     // 1 fois par jour : inchangé
 }
 function dansCreneauRappelNz(){
   var now=new Date();
@@ -1600,12 +1625,8 @@ function checkRappelNettoyage(){
   var ban=document.getElementById('rappel-nettoyage');
   if(!ban)return;
   var toutes=getZonesManquantes();
-  var creneau=dansCreneauRappelNz();
-  // On n'affiche que les zones dont le créneau horaire est actif en ce moment
-  var manquantes=toutes.filter(function(m){
-    return m.freq>=2 ? creneau.actif2x : creneau.actif1x;
-  });
-  var urgent=manquantes.some(function(m){return m.freq>=2?creneau.urgent2x:creneau.urgent1x;});
+  var manquantes=toutes.filter(function(m){return etatRappelZone(m)>0;});
+  var urgent=manquantes.some(function(m){return etatRappelZone(m)===2;});
   if(manquantes.length>0){
     ban.style.display='block';
     ban.className='rappel'+(urgent?' urgent':'');
