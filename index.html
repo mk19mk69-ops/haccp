@@ -81,6 +81,9 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
 .bb-temp{background:linear-gradient(135deg,#0984E3,#6C5CE7)}
 .bb-nettoy{background:linear-gradient(135deg,#00B894,#006655)}
 .bb-hache{background:linear-gradient(135deg,#E17055,#D63031)}
+.bb-alert{animation:bbpulse 1.2s infinite}
+@keyframes bbpulse{0%,100%{box-shadow:0 0 0 0 rgba(214,48,49,.7)}50%{box-shadow:0 0 0 10px rgba(214,48,49,0)}}
+.nz-pill{background:#fff;color:#C0392B;font-weight:800;font-size:14px;border-radius:999px;padding:6px 12px;display:inline-block;line-height:1.25}
 .bb-recep{background:linear-gradient(135deg,#636E72,#2D3436)}
 .rc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rc-btn{padding:18px 8px;font-size:18px;font-weight:700;border:3px solid var(--cbo);border-radius:14px;background:white;color:var(--cd);cursor:pointer;font-family:Outfit,sans-serif}
@@ -308,7 +311,7 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
         <div class="bb-ok" id="ok-nettoy">⬜</div>
         <i class="ti ti-spray bb-icon"></i>
         <div class="bb-title">🧹 Nettoyage</div>
-        <div class="bb-sub">Chaque jour</div>
+        <div class="bb-sub" id="nz-tile-sub">Chaque jour</div>
       </button>
       <button class="big-btn bb-recep" onclick="goTask('reception')">
         <i class="ti ti-truck-delivery bb-icon"></i>
@@ -1603,9 +1606,13 @@ function checkRappelNettoyage(){
     document.getElementById('rappel-title').textContent=(urgent?'⛔ URGENT — ':'⚠️ ')+manquantes.length+' zone(s) à nettoyer !';
     document.getElementById('rappel-sub').textContent=manquantes.map(function(m){return m.icon+' '+m.nom+' ('+m.fait+'/'+m.attendu+')';}).join(' — ');
     document.getElementById('ok-nettoy').textContent='🔴';
+    var tl=document.getElementById('nz-tile-sub');if(tl)tl.innerHTML='<span class="nz-pill">⚠️ '+manquantes.length+' zone(s) à nettoyer</span>';
+    var tb=document.querySelector('.bb-nettoy');if(tb)tb.classList.add('bb-alert');
   }else{
     ban.style.display='none';
     document.getElementById('ok-nettoy').textContent=toutes.length>0?'⬜':'✅';
+    var tl2=document.getElementById('nz-tile-sub');if(tl2)tl2.textContent='Chaque jour';
+    var tb2=document.querySelector('.bb-nettoy');if(tb2)tb2.classList.remove('bb-alert');
   }
   // Check temp
   var tempOk=dbTemps['chambre'].some(function(t){return t.date===todayFr;});
