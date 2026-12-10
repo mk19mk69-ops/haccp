@@ -81,6 +81,10 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
 .bb-temp{background:linear-gradient(135deg,#0984E3,#6C5CE7)}
 .bb-nettoy{background:linear-gradient(135deg,#00B894,#006655)}
 .bb-hache{background:linear-gradient(135deg,#E17055,#D63031)}
+.bb-recep{background:linear-gradient(135deg,#636E72,#2D3436)}
+.rc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rc-btn{padding:18px 8px;font-size:18px;font-weight:700;border:3px solid var(--cbo);border-radius:14px;background:white;color:var(--cd);cursor:pointer;font-family:Outfit,sans-serif}
+.rc-btn.sel{background:var(--cg);border-color:var(--cgd);color:white}
 .bb-saucisse{background:linear-gradient(135deg,#FDCB6E,#E17055)}
 
 /* ===== ÉCRANS TÂCHES ===== */
@@ -318,16 +322,100 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
         <div class="bb-title">🧹 Nettoyage</div>
         <div class="bb-sub">Chaque jour</div>
       </button>
+      <button class="big-btn bb-recep" onclick="goTask('reception')">
+        <i class="ti ti-truck-delivery bb-icon"></i>
+        <div class="bb-title">🚚 Réception</div>
+        <div class="bb-sub">Livraison reçue</div>
+      </button>
+      <button class="big-btn bb-saucisse" onclick="goTask('atelier')">
+        <i class="ti ti-tools-kitchen-2 bb-icon"></i>
+        <div class="bb-title">🔪 Atelier</div>
+        <div class="bb-sub">Viande hachée, saucisse</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN ATELIER -->
+  <div class="screen" id="screen-atelier">
+    <div class="task-header">
+      <button class="task-back" onclick="goHome()"><i class="ti ti-arrow-left"></i></button>
+      <div class="task-title-zone">
+        <div class="task-emoji">🔪</div>
+        <div class="task-name">Atelier</div>
+        <div class="task-desc">Que veux-tu préparer ?</div>
+      </div>
+    </div>
+    <div class="big-grid">
       <button class="big-btn bb-hache" onclick="goTask('hachage')">
         <i class="ti ti-meat bb-icon"></i>
-        <div class="bb-title">🥩 Muscle haché</div>
-        <div class="bb-sub">À la demande</div>
+        <div class="bb-title">🥩 Viande hachée</div>
+        <div class="bb-sub">Muscle préparé pour le client</div>
       </button>
       <button class="big-btn bb-saucisse" onclick="goTask('saucisse')">
         <i class="ti ti-tools-kitchen-2 bb-icon"></i>
         <div class="bb-title">🌭 Saucisse</div>
         <div class="bb-sub">Fabrication</div>
       </button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN RÉCEPTION -->
+  <div class="screen" id="screen-reception">
+    <div class="task-header">
+      <button class="task-back" onclick="goHome()"><i class="ti ti-arrow-left"></i></button>
+      <div class="task-title-zone">
+        <div class="task-emoji">🚚</div>
+        <div class="task-name">Réception</div>
+        <div class="task-desc">Une livraison est arrivée</div>
+      </div>
+    </div>
+    <div id="rc-form">
+      <div class="etape active-step">
+        <div class="etape-header"><div class="etape-num">1</div><div class="etape-title">Qui a livré ?</div><div class="etape-emoji">🚚</div></div>
+        <div class="rc-grid" id="rc-fourn">
+          <button class="rc-btn" data-v="coutances" onclick="rcPickF(this)">Socopa</button>
+          <button class="rc-btn" data-v="bigard" onclick="rcPickF(this)">Bigard</button>
+          <button class="rc-btn" data-v="sovileg" onclick="rcPickF(this)">Sovileg</button>
+          <button class="rc-btn" data-v="sbv" onclick="rcPickF(this)">SBV</button>
+          <button class="rc-btn" data-v="snv" onclick="rcPickF(this)">SNV</button>
+          <button class="rc-btn" data-v="icm" onclick="rcPickF(this)">ICM</button>
+          <button class="rc-btn" data-v="bichon" onclick="rcPickF(this)">Bichon</button>
+          <button class="rc-btn" data-v="finel" onclick="rcPickF(this)">Webert</button>
+        </div>
+      </div>
+      <div class="etape">
+        <div class="etape-header"><div class="etape-num">2</div><div class="etape-title">Viande ou volaille ?</div><div class="etape-emoji">🥩</div></div>
+        <div class="rc-grid" id="rc-type">
+          <button class="rc-btn" data-v="viande" onclick="rcPickT(this)">🥩 Viande</button>
+          <button class="rc-btn" data-v="volaille" onclick="rcPickT(this)">🍗 Volaille</button>
+        </div>
+      </div>
+      <div class="etape">
+        <div class="etape-header"><div class="etape-num">3</div><div class="etape-title">Quel produit ?</div><div class="etape-emoji">🏷️</div></div>
+        <div class="etape-instruction">Écris le nom, comme sur le bon (ex : basse, cuisse, ailes) :</div>
+        <input type="text" class="big-input" id="rc-produit" placeholder="ex : basse" style="font-size:22px">
+      </div>
+      <div class="etape">
+        <div class="etape-header"><div class="etape-num">4</div><div class="etape-title">Poids (kg)</div><div class="etape-emoji">⚖️</div></div>
+        <div class="etape-instruction">Tape le poids du bon de livraison :</div>
+        <input type="number" class="big-input" id="rc-poids" placeholder="ex : 43.4" step="0.001">
+      </div>
+      <div class="etape">
+        <div class="etape-header"><div class="etape-num">5</div><div class="etape-title">Température du produit (°C)</div><div class="etape-emoji">🌡️</div></div>
+        <div class="etape-instruction">Même chiffre pour tout le camion :</div>
+        <input type="number" class="big-input" id="rc-temp" placeholder="ex : 3.5" step="0.1" oninput="rcCheckTemp()">
+        <div class="temp-alerte" id="rc-alerte" style="display:none"><div class="alerte-icon">🚨</div><div class="alerte-txt">TEMPÉRATURE TROP HAUTE !</div><div class="alerte-txt" style="font-size:14px;margin-top:4px">Appelle l'administrateur maintenant</div></div>
+      </div>
+      <button class="btn-valider btn-ok" onclick="rcEnregistrer()"><i class="ti ti-check"></i> ENREGISTRER</button>
+      <label class="btn-valider btn-gray" style="cursor:pointer"><i class="ti ti-camera"></i> PHOTOGRAPHIER LE BON<input type="file" accept="image/*" capture="environment" multiple style="display:none" onchange="rcPhotoBL(this)"></label>
+      <div id="rc-photo-msg" style="text-align:center;font-size:14px;color:var(--cgr);margin-top:8px"></div>
+    </div>
+    <div class="confirm-box" id="rc-confirm">
+      <div class="cf-icon">✅</div>
+      <div class="cf-title">Réception enregistrée !</div>
+      <div class="cf-sub" id="rc-confirm-txt"></div>
+      <button class="btn-valider btn-ok" onclick="rcAutre()" style="margin-top:16px"><i class="ti ti-plus"></i> Autre produit du même camion</button>
+      <button class="btn-valider btn-gray" onclick="goHome()" style="margin-top:8px"><i class="ti ti-home"></i> Retour accueil</button>
     </div>
   </div>
 
@@ -485,7 +573,7 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
   <!-- ÉCRAN HACHAGE -->
   <div class="screen" id="screen-hachage">
     <div class="task-header">
-      <button class="task-back" onclick="goHome()"><i class="ti ti-arrow-left"></i></button>
+      <button class="task-back" onclick="goTask('atelier')"><i class="ti ti-arrow-left"></i></button>
       <div class="task-title-zone">
         <div class="task-emoji">🥩</div>
         <div class="task-name">Muscle pour hachage</div>
@@ -559,7 +647,7 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
   <!-- ÉCRAN SAUCISSE -->
   <div class="screen" id="screen-saucisse">
     <div class="task-header">
-      <button class="task-back" onclick="goHome()"><i class="ti ti-arrow-left"></i></button>
+      <button class="task-back" onclick="goTask('atelier')"><i class="ti ti-arrow-left"></i></button>
       <div class="task-title-zone">
         <div class="task-emoji">🌭</div>
         <div class="task-name">Fabrication saucisse</div>
@@ -1541,6 +1629,7 @@ function goHome(){
 function goTask(name){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
   document.getElementById('screen-'+name).classList.add('active');
+  if(name==='reception'){rcF='';rcT='';document.querySelectorAll('#screen-reception .rc-btn').forEach(function(x){x.classList.remove('sel');});['rc-produit','rc-poids','rc-temp'].forEach(function(i){document.getElementById(i).value='';});document.getElementById('rc-form').style.display='block';document.getElementById('rc-confirm').classList.remove('show');document.getElementById('rc-photo-msg').textContent='';}
   if(name==='temperature'){
     curAppareil=null;
     document.querySelectorAll('.app-btn').forEach(function(b){b.classList.remove('sel');});
@@ -2594,6 +2683,49 @@ function pFilterCongel(){
   }).join('');
 }
 
+
+// ===== RÉCEPTION SIMPLIFIÉE (employés) =====
+var rcF='',rcT='',rcLastBL=null;
+function rcPickF(b){rcF=b.getAttribute('data-v');document.querySelectorAll('#rc-fourn .rc-btn').forEach(function(x){x.classList.toggle('sel',x===b);});}
+function rcPickT(b){rcT=b.getAttribute('data-v');document.querySelectorAll('#rc-type .rc-btn').forEach(function(x){x.classList.toggle('sel',x===b);});}
+function rcCheckTemp(){var t=parseFloat(document.getElementById('rc-temp').value);var a=document.getElementById('rc-alerte');a.style.display=(!isNaN(t)&&t>7)?'block':'none';}
+async function rcEnregistrer(){
+  var p=(document.getElementById('rc-produit').value||'').trim();
+  var w=parseFloat(document.getElementById('rc-poids').value);
+  var t=parseFloat(document.getElementById('rc-temp').value);
+  if(!rcF){toast('Choisis qui a livré','ko');return;}
+  if(!rcT){toast('Choisis viande ou volaille','ko');return;}
+  if(!p){toast('Écris le produit','ko');return;}
+  if(isNaN(w)||w<=0){toast('Tape le poids','ko');return;}
+  if(isNaN(t)){toast('Tape la température','ko');return;}
+  if(t<-5||t>15){toast('Température bizarre ('+t+' °C) : vérifie','ko');return;}
+  var dateFr=new Date().toLocaleDateString('fr-FR');
+  var lot=lotAuto(rcF,dateFr);
+  var r={type:rcT,lot:lot,date:dateFr,fourn:rcF,produit:p,poids:w,temp:t,origine:getOrigine(rcF,p),obs:''};
+  var ok=await sbInsert('receptions',r);
+  if(ok){dbReceptions.unshift(r);}
+  document.getElementById('rc-form').style.display='none';
+  document.getElementById('rc-confirm').classList.add('show');
+  document.getElementById('rc-confirm-txt').textContent=p+' — '+w+' kg — '+t+' °C'+(ok?'':' (sera envoyé dès que le réseau revient)');
+}
+function rcAutre(){
+  document.getElementById('rc-confirm').classList.remove('show');
+  document.getElementById('rc-form').style.display='block';
+  document.getElementById('rc-produit').value='';document.getElementById('rc-poids').value='';
+  window.scrollTo(0,0);
+}
+async function rcPhotoBL(inp){
+  var files=Array.prototype.slice.call(inp.files||[]);if(!files.length)return;
+  var msg=document.getElementById('rc-photo-msg');var ok=0;
+  var d=new Date().toLocaleDateString('fr-FR');
+  for(var i=0;i<files.length;i++){
+    msg.textContent='Envoi de la photo...';
+    try{var img=await pBlCompress(files[i]);
+      var r=await sbInsert('receptions',{type:'photo_bl',date:d,fourn:rcF||'?',produit:'BL',poids:0,temp:0,lot:'photo',origine:'-',obs:JSON.stringify({img:img,bl:''})});
+      if(r)ok++;}catch(e){}
+  }
+  inp.value='';msg.textContent=ok?('✅ '+ok+' photo(s) envoyée(s)'):'Photo en attente du réseau';
+}
 // ===== PHOTOS DES BL =====
 function pBlCompress(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onerror=rej;fr.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var M=1600,w=im.width,h=im.height,k=Math.min(1,M/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.7));};im.src=fr.result;};fr.readAsDataURL(file);});}
 function pBlDateFR(iso){if(!iso)return '';var p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
