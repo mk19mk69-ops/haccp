@@ -278,6 +278,7 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
     <div class="header-title"><i class="ti ti-meat"></i> Boucherie HACCP</div>
     <div class="header-right">
       <div class="sync-badge"><span class="sync-dot" id="syncDot"></span><span id="syncLabel">...</span></div>
+      <button class="btn-admin" onclick="location.reload()" aria-label="Actualiser" title="Actualiser" style="padding:8px 12px"><i class="ti ti-refresh" style="font-size:18px"></i></button>
       <button class="btn-admin" onclick="ouvrirPIN()"><i class="ti ti-lock"></i> Admin</button>
     </div>
   </div>
@@ -763,6 +764,7 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
     <div class="admin-header-title"><i class="ti ti-meat"></i> Mode Administrateur — HACCP</div>
     <div style="display:flex;gap:8px;align-items:center">
       <div style="font-size:11px;color:rgba(255,255,255,.6)" id="admin-sync"></div>
+      <button class="btn-quitter" onclick="location.reload()"><i class="ti ti-refresh"></i> Actualiser</button>
       <button class="btn-quitter" onclick="quitterAdmin()"><i class="ti ti-logout"></i> Quitter</button>
     </div>
   </div>
