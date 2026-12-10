@@ -310,7 +310,7 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
       <button class="big-btn bb-saucisse" onclick="goTask('atelier')">
         <i class="ti ti-tools-kitchen-2 bb-icon"></i>
         <div class="bb-title">🔪 Atelier</div>
-        <div class="bb-sub">Viande hachée, saucisse</div>
+        
       </button>
     </div>
   </div>
@@ -586,24 +586,11 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
       <input type="number" class="big-input" id="hache-poids-emp" placeholder="ex : 15.5" step="0.1">
     </div>
 
-    <div class="etape">
-      <div class="etape-header">
-        <div class="etape-num">2</div>
-        <div class="etape-title">Température du muscle (°C)</div>
-        <div class="etape-emoji">🌡️</div>
-      </div>
-      <div class="etape-instruction">Le muscle doit être à moins de <strong>4°C</strong> :</div>
-      <input type="number" class="big-input" id="hache-temp-emp" placeholder="ex : 3.2" step="0.1" oninput="checkHacheTemp()">
-      <div class="temp-alerte" id="hache-alerte">
-        <div class="alerte-icon">🚨</div>
-        <div class="alerte-txt">TEMPÉRATURE TROP HAUTE !</div>
-        <div class="alerte-txt" style="font-size:14px;margin-top:4px">Appelle l'administrateur maintenant</div>
-      </div>
-    </div>
+    <input type="hidden" id="hache-temp-emp"><div id="hache-alerte" style="display:none"></div>
 
     <div class="etape">
       <div class="etape-header">
-        <div class="etape-num">3</div>
+        <div class="etape-num">2</div>
         <div class="etape-title">Morceau(x) bœuf/veau utilisé(s)</div>
         <div class="etape-emoji">🏷️</div>
       </div>
@@ -704,15 +691,7 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
       </div>
     </div>
 
-    <div class="etape">
-      <div class="etape-header">
-        <div class="etape-num">3</div>
-        <div class="etape-title">Température salle (°C)</div>
-        <div class="etape-emoji">🌡️</div>
-      </div>
-      <div class="etape-instruction">Température de la salle de découpe :</div>
-      <input type="number" class="big-input" id="sau-temp-emp" placeholder="ex : 8.5" step="0.1">
-    </div>
+    <input type="hidden" id="sau-temp-emp">
 
     <div style="background:var(--cbl);border-radius:12px;padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:10px">
       <span style="font-size:28px">⚠️</span>
