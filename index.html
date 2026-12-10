@@ -274,18 +274,6 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
     </div>
   </div>
 
-  <!-- RAPPEL NETTOYAGE -->
-  <div class="rappel" id="rappel-nettoyage">
-    <div class="rappel-inner">
-      <div class="rappel-icon">⚠️</div>
-      <div class="rappel-txt">
-        <div class="rappel-title" id="rappel-title">Nettoyage pas encore fait !</div>
-        <div class="rappel-sub" id="rappel-sub">Pensez à valider le nettoyage du jour</div>
-      </div>
-      <button class="rappel-btn" onclick="goTask('nettoyage')">Faire maintenant</button>
-    </div>
-  </div>
-
   <!-- ÉCRAN ACCUEIL -->
   <div class="screen active" id="screen-home">
     <div id="install-banner" style="display:none;background:var(--cr);color:white;padding:12px 16px;border-radius:14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 14px rgba(214,48,49,.25)">
@@ -496,6 +484,17 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
         <div class="task-emoji">🧹</div>
         <div class="task-name">Nettoyage</div>
         <div class="task-desc">Sélectionne la fréquence</div>
+      </div>
+    </div>
+
+    <!-- RAPPEL NETTOYAGE -->
+    <div class="rappel" id="rappel-nettoyage" style="border-radius:14px;border:3px solid #F59E0B;margin-bottom:14px">
+      <div class="rappel-inner">
+        <div class="rappel-icon">⚠️</div>
+        <div class="rappel-txt">
+          <div class="rappel-title" id="rappel-title">Nettoyage pas encore fait !</div>
+          <div class="rappel-sub" id="rappel-sub">Pensez à valider le nettoyage du jour</div>
+        </div>
       </div>
     </div>
 
@@ -1639,6 +1638,7 @@ function goTask(name){
     renderHistoTempEmploye();
   }
   if(name==='nettoyage'){
+    checkRappelNettoyage();
     document.getElementById('confirm-nz').classList.remove('show');
     buildZoneGridFreq();
     var wd2=new Date().getDay();
