@@ -397,6 +397,10 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
       <button class="btn-valider btn-ok" onclick="rcAutre()" style="margin-top:16px"><i class="ti ti-plus"></i> Autre produit du même camion</button>
       <button class="btn-valider btn-gray" onclick="goHome()" style="margin-top:8px"><i class="ti ti-home"></i> Retour accueil</button>
     </div>
+    <div class="pcard" style="margin-top:18px">
+      <div class="pct"><i class="ti ti-history" style="color:var(--cbd)"></i> 20 derniers enregistrements</div>
+      <div id="histo-rec-emp" style="margin-top:8px;overflow-x:auto"></div>
+    </div>
   </div>
 
   <!-- ÉCRAN TEMPÉRATURE -->
@@ -561,6 +565,10 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
       <button class="btn-valider btn-ok" onclick="autreNz()" style="margin-top:12px"><i class="ti ti-plus"></i> Autre fréquence</button>
       <button class="btn-valider btn-gray" onclick="goHome()" style="margin-top:8px"><i class="ti ti-home"></i> Retour accueil</button>
     </div>
+    <div class="pcard" style="margin-top:18px">
+      <div class="pct"><i class="ti ti-history" style="color:var(--cbd)"></i> 20 derniers enregistrements</div>
+      <div id="histo-nz-emp" style="margin-top:8px;overflow-x:auto"></div>
+    </div>
   </div>
 
 
@@ -622,6 +630,10 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
       <button class="btn-valider btn-gray" onclick="goHome()" style="margin-top:16px">
         <i class="ti ti-home"></i> Retour accueil
       </button>
+    </div>
+    <div class="pcard" style="margin-top:18px">
+      <div class="pct"><i class="ti ti-history" style="color:var(--cbd)"></i> 20 derniers enregistrements</div>
+      <div id="histo-hache-emp" style="margin-top:8px;overflow-x:auto"></div>
     </div>
   </div>
 
@@ -712,6 +724,10 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
       <button class="btn-valider btn-gray" onclick="goHome()" style="margin-top:16px">
         <i class="ti ti-home"></i> Retour accueil
       </button>
+    </div>
+    <div class="pcard" style="margin-top:18px">
+      <div class="pct"><i class="ti ti-history" style="color:var(--cbd)"></i> 20 derniers enregistrements</div>
+      <div id="histo-sau-emp" style="margin-top:8px;overflow-x:auto"></div>
     </div>
   </div>
 </div>
@@ -1669,6 +1685,7 @@ function goHome(){
 function goTask(name){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
   document.getElementById('screen-'+name).classList.add('active');
+  try{majHistorique(name);}catch(e){}
   if(name==='reception'){rcF='';rcT='';document.querySelectorAll('#screen-reception .rc-btn').forEach(function(x){x.classList.remove('sel');});['rc-produit','rc-poids','rc-temp'].forEach(function(i){document.getElementById(i).value='';});document.getElementById('rc-form').style.display='block';document.getElementById('rc-confirm').classList.remove('show');document.getElementById('rc-photo-msg').textContent='';}
   if(name==='temperature'){
     curAppareil=null;
@@ -1717,7 +1734,7 @@ function renderHistoTempEmploye(){
     if(da-db!==0)return db-da;
     return (b.heure||'').localeCompare(a.heure||'');
   });
-  toutes=toutes.slice(0,15);
+  toutes=toutes.slice(0,20);
   if(!toutes.length){
     c.innerHTML='<div style="font-size:12px;color:var(--cgr);text-align:center;padding:10px">Aucun relevé pour l\'instant</div>';
     return;
@@ -1786,7 +1803,7 @@ async function validerTemp(){
   curAppareil=null;
   document.querySelectorAll('.app-btn').forEach(function(b){b.classList.remove('sel');});
   checkRappelNettoyage();
-  renderHistoTempEmploye();
+  renderHistoTempEmploye();setTimeout(function(){majHistorique('temperature');},600);
   if(ok)toast(conf?'Enregistré !':'Anomalie signalée !',conf?'ok':'ko');
   else avertirSiHorsLigne(ok);
 }
@@ -1820,7 +1837,7 @@ async function validerNzEmploye(freq){
   var n={date:now.toLocaleDateString('fr-FR'),zones:zones.join(', '),produit:produit,responsable:respNettoyage(now),obs:'',heure:now.toTimeString().slice(0,5)};
   setSyncStatus('syncing');var ok=await sbInsert('nettoyages',n);dbNettoyages.unshift(n);
   document.getElementById('confirm-nz').classList.add('show');
-  checkRappelNettoyage();buildZoneGridFreq();
+  checkRappelNettoyage();buildZoneGridFreq();setTimeout(function(){majHistorique('nettoyage');},600);
   if(ok)toast('Nettoyage enregistré !');else avertirSiHorsLigne(ok);
 }
 
@@ -1967,7 +1984,7 @@ async function validerHacheEmploye(){
   var produit='Muscle '+morceau+' Bigard — hachage demande';
   var r={type:'hache',date:now.toLocaleDateString('fr-FR'),heure:now.toTimeString().slice(0,5),fourn:'Bigard',produit:produit,poids:parseFloat(poids)||null,temp:parseFloat(temp)||null,lot:lot||('HAC'+now.toLocaleDateString('fr-FR').replace(/\//g,'')),origine:'France',obs:JSON.stringify({consommation:'Immediate',resp:'Équipe',lot_utilise:lot,morceau:morceau,espece:'Bovin',fournisseur:'Bigard'})};
   setSyncStatus('syncing');var ok=await sbInsert('receptions',r);dbHaches.unshift(r);
-  document.getElementById('confirm-hache').classList.add('show');
+  document.getElementById('confirm-hache').classList.add('show');setTimeout(function(){majHistorique('hachage');},600);
   if(ok)toast('Préparation enregistrée !');else avertirSiHorsLigne(ok);
 }
 
@@ -2726,6 +2743,55 @@ function pFilterCongel(){
 }
 
 
+
+// ===== HISTORIQUES À JOUR (20 derniers) =====
+function hfr(s){var p=(s||'').split('/');return p.length===3?new Date(p[2],p[1]-1,p[0]).getTime():0;}
+function hTri(a,b){var d=hfr(b.date)-hfr(a.date);return d!==0?d:String(b.heure||'').localeCompare(String(a.heure||''));}
+function hTable(cid,cols,rows){
+  var c=document.getElementById(cid);if(!c)return;
+  if(!rows.length){c.innerHTML='<div style="font-size:12px;color:var(--cgr);text-align:center;padding:10px">Rien pour l\'instant</div>';return;}
+  c.innerHTML='<table class="pdt"><thead><tr>'+cols.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead><tbody>'+
+    rows.map(function(r){return '<tr>'+r.map(function(x){return '<td style="font-size:11px">'+x+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
+}
+async function hCharge(table,filtre,n){
+  try{var r=await sbF(table,'GET',null,filtre+'&order=created_at.desc&limit='+(n||60));return Array.isArray(r)?r:null;}catch(e){return null;}
+}
+function hFusion(locaux,distants,cle){
+  var vus={};var out=[];
+  locaux.concat(distants).forEach(function(x){var k=cle(x);if(vus[k])return;vus[k]=1;out.push(x);});
+  return out;
+}
+function hTriRecent(liste){
+  // date la plus récente d'abord ; à date égale, le dernier ajouté d'abord
+  return liste.map(function(x,i){return {x:x,i:i};}).sort(function(a,b){var d=hfr(b.x.date)-hfr(a.x.date);if(d!==0)return d;var h=String(b.x.heure||'').localeCompare(String(a.x.heure||''));return h!==0?h:b.i-a.i;}).map(function(o){return o.x;});
+}
+async function majHistorique(name){
+  if(name==='temperature'){
+    var loc=[];TESP.forEach(function(e){(dbTemps[e.id]||[]).forEach(function(t){loc.push({espace:e.id,date:t.date,heure:t.heure,valeurs:t.valeurs,vals:t.vals,conforme:t.conforme,action:t.action});});});
+    var r=await hCharge('temperatures','select=*');
+    var all=hTriRecent(hFusion((r||[]).slice().reverse(),loc,function(t){return t.espace+'|'+t.date+'|'+t.heure;}));
+    hTable('histo-temp-emp',['Appareil','Date','Heure','Valeur',''],all.slice(0,20).map(function(t){var e=TESP.find(function(x){return x.id===t.espace;});var v=(Array.isArray(t.valeurs)?t.valeurs:(t.vals||[])).map(function(x){return (x.v||x.value||'')+'°C';}).join(' / ');return [e?e.nom:t.espace,t.date,t.heure,'<strong>'+v+'</strong>',t.action==='Dégivrage en cours'?'❄️':(t.conforme?'OK':'⚠️ ANOMALIE')];}));
+  }else if(name==='nettoyage'){
+    var r2=await hCharge('nettoyages','select=*');
+    var a2=hTriRecent(hFusion((r2||[]).slice().reverse(),dbNettoyages.slice().reverse(),function(n){return n.date+'|'+(n.heure||'')+'|'+(n.zones||'');}));
+    hTable('histo-nz-emp',['Date','Heure','Zones nettoyées'],a2.slice(0,20).map(function(n){return [n.date,n.heure||'',n.zones||''];}));
+  }else if(name==='reception'){
+    var r3=await hCharge('receptions','type=in.(viande,volaille)&select=*');
+    var loc3=VIANDE_HIST.concat(VOLAILLE_HIST).concat(dbReceptions.filter(function(x){return x.type==='viande'||x.type==='volaille';}).slice().reverse());
+    var a3=hTriRecent(hFusion(loc3,(r3||[]).slice().reverse(),function(x){return x.lot+'|'+x.produit+'|'+x.poids;}));
+    hTable('histo-rec-emp',['Date','Fournisseur','Produit','Poids','T°'],a3.slice(0,20).map(function(x){return [x.date,x.fourn,x.produit,(x.poids||'')+' kg',x.temp!=null?x.temp+'°C':''];}));
+  }else if(name==='hachage'){
+    var r4=await hCharge('receptions','type=eq.hache&select=*');
+    var a4=hTriRecent(hFusion(dbHaches.slice().reverse(),(r4||[]).slice().reverse(),function(x){return x.date+'|'+(x.heure||'')+'|'+x.poids+'|'+x.lot;}));
+    hTable('histo-hache-emp',['Date','Heure','Poids','Lot'],a4.slice(0,20).map(function(x){return [x.date,x.heure||'',(x.poids||'')+' kg',x.lot||''];}));
+  }else if(name==='saucisse'){
+    var r5=await hCharge('receptions','type=eq.fabrication&select=*');
+    var loc5=dbFabrications.filter(function(x){return /saucisse/i.test(x.produit||'');}).map(function(x){return {date:x.date,produit:x.produit,poids:x.poids,lot:x.lot_fab||''};}).reverse();
+    var d5=(r5||[]).filter(function(x){return /saucisse/i.test(x.produit||'');}).reverse();
+    var a5=hTriRecent(hFusion(loc5,d5,function(x){return x.date+'|'+parseFloat(x.poids);}));
+    hTable('histo-sau-emp',['Date','Produit','Poids','Lot'],a5.slice(0,20).map(function(x){return [x.date,x.produit||'',(x.poids||'')+' kg',x.lot||''];}));
+  }
+}
 // ===== RÉCEPTION SIMPLIFIÉE (employés) =====
 var rcF='',rcT='',rcLastBL=null;
 function rcPickF(b){rcF=b.getAttribute('data-v');document.querySelectorAll('#rc-fourn .rc-btn').forEach(function(x){x.classList.toggle('sel',x===b);});}
@@ -2748,6 +2814,7 @@ async function rcEnregistrer(){
   if(ok){dbReceptions.unshift(r);}
   document.getElementById('rc-form').style.display='none';
   document.getElementById('rc-confirm').classList.add('show');
+  setTimeout(function(){majHistorique('reception');},600);
   document.getElementById('rc-confirm-txt').textContent=p+' — '+w+' kg — '+t+' °C'+(ok?'':' (sera envoyé dès que le réseau revient)');
 }
 function rcAutre(){
