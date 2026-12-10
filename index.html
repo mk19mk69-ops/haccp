@@ -2817,7 +2817,7 @@ async function rcEnregistrer(){
   document.getElementById('rc-form').style.display='none';
   document.getElementById('rc-confirm').classList.add('show');
   setTimeout(function(){majHistorique('reception');},600);
-  document.getElementById('rc-confirm-txt').textContent=p+' — '+w+' kg — '+t+' °C'+(ok?'':' (sera envoyé dès que le réseau revient)');
+  document.getElementById('rc-confirm-txt').textContent='Lot '+lot+' — '+p+' — '+w+' kg — '+t+' °C'+(ok?'':' (sera envoyé dès que le réseau revient)');
 }
 function rcAutre(){
   document.getElementById('rc-confirm').classList.remove('show');
