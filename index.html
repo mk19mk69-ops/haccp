@@ -279,22 +279,6 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
 
   <!-- ÉCRAN ACCUEIL -->
   <div class="screen active" id="screen-home">
-    <div id="install-banner" style="display:none;background:var(--cr);color:white;padding:12px 16px;border-radius:14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 14px rgba(214,48,49,.25)">
-      <div style="display:flex;align-items:center;gap:10px">
-        <i class="ti ti-download" style="font-size:22px"></i>
-        <div>
-          <div style="font-weight:700;font-size:14px">Installer l'appli</div>
-          <div style="font-size:11px;opacity:.9">Un raccourci sur ton téléphone, comme une vraie appli</div>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <button onclick="installerAppli()" style="background:white;color:var(--cr);border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap">Installer</button>
-        <button onclick="fermerBanniereInstall()" style="background:transparent;border:none;color:white;font-size:20px;cursor:pointer;padding:4px 6px;opacity:.85" aria-label="Fermer">✕</button>
-      </div>
-    </div>
-    <div id="install-banner-ios" style="display:none;background:var(--cbl);color:var(--cbd);padding:12px 16px;border-radius:14px;margin-bottom:14px;font-size:12px;line-height:1.5">
-      <strong>📲 Installe l'appli :</strong> appuie sur <i class="ti ti-share-2"></i> (Partager) en bas de l'écran, puis <strong>"Sur l'écran d'accueil"</strong>.
-    </div>
     <div class="home-greeting">
       <div class="jour" id="home-jour"></div>
       <div class="heure" id="home-heure">--:--</div>
@@ -305,7 +289,7 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
         <div class="bb-ok" id="ok-temp">⬜</div>
         <i class="ti ti-thermometer bb-icon"></i>
         <div class="bb-title">🌡️ Température</div>
-        <div class="bb-sub">Matin et soir</div>
+        <div class="bb-sub" id="temp-tile-sub">Matin et soir</div>
       </button>
       <button class="big-btn bb-nettoy" onclick="goTask('nettoyage')">
         <div class="bb-ok" id="ok-nettoy">⬜</div>
@@ -1152,6 +1136,22 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
       <div style="background:#F0F3FF;border:1px solid #C5CAE9;border-radius:10px;padding:10px 14px;font-size:11px;color:#3949AB;margin-bottom:12px;display:flex;align-items:center;gap:7px">
         <i class="ti ti-lock"></i> Zone réservée — administration
       </div>
+    <div id="install-banner" style="display:none;background:var(--cr);color:white;padding:12px 16px;border-radius:14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 14px rgba(214,48,49,.25)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <i class="ti ti-download" style="font-size:22px"></i>
+        <div>
+          <div style="font-weight:700;font-size:14px">Installer l'appli</div>
+          <div style="font-size:11px;opacity:.9">Un raccourci sur ton téléphone, comme une vraie appli</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button onclick="installerAppli()" style="background:white;color:var(--cr);border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap">Installer</button>
+        <button onclick="fermerBanniereInstall()" style="background:transparent;border:none;color:white;font-size:20px;cursor:pointer;padding:4px 6px;opacity:.85" aria-label="Fermer">✕</button>
+      </div>
+    </div>
+    <div id="install-banner-ios" style="display:none;background:var(--cbl);color:var(--cbd);padding:12px 16px;border-radius:14px;margin-bottom:14px;font-size:12px;line-height:1.5">
+      <strong>📲 Installe l'appli :</strong> appuie sur <i class="ti ti-share-2"></i> (Partager) en bas de l'écran, puis <strong>"Sur l'écran d'accueil"</strong>.
+    </div>
       <div class="pcard">
         <div class="pct"><i class="ti ti-chart-bar" style="color:var(--cb)"></i> État du dossier HACCP</div>
         <div class="psr" id="padmin-stats"></div>
@@ -1606,7 +1606,7 @@ function checkRappelNettoyage(){
     document.getElementById('rappel-title').textContent=(urgent?'⛔ URGENT — ':'⚠️ ')+manquantes.length+' zone(s) à nettoyer !';
     document.getElementById('rappel-sub').textContent=manquantes.map(function(m){return m.icon+' '+m.nom+' ('+m.fait+'/'+m.attendu+')';}).join(' — ');
     document.getElementById('ok-nettoy').textContent='🔴';
-    var tl=document.getElementById('nz-tile-sub');if(tl)tl.innerHTML='<span class="nz-pill">⚠️ '+manquantes.length+' zone(s) à nettoyer</span>';
+    var tl=document.getElementById('nz-tile-sub');if(tl)tl.innerHTML='<span class="nz-pill">⚠️ Nettoyage oublié : '+manquantes.length+' zone(s)</span>';
     var tb=document.querySelector('.bb-nettoy');if(tb)tb.classList.add('bb-alert');
   }else{
     ban.style.display='none';
@@ -1617,6 +1617,14 @@ function checkRappelNettoyage(){
   // Check temp
   var tempOk=dbTemps['chambre'].some(function(t){return t.date===todayFr;});
   document.getElementById('ok-temp').textContent=tempOk?'✅':'⬜';
+  var now2=new Date(),wd3=now2.getDay(),h3=now2.getHours();
+  var nbT=(dbTemps['chambre']||[]).filter(function(t){return t.date===todayFr;}).length;
+  var besoinT=(wd3>=2&&wd3<=6)?(h3>=15?2:(h3>=9?1:0)):0;
+  var tts=document.getElementById('temp-tile-sub'),ttb=document.querySelector('.bb-temp');
+  if(tts&&ttb){
+    if(nbT<besoinT){tts.innerHTML='<span class="nz-pill">⚠️ Température oubliée</span>';ttb.classList.add('bb-alert');document.getElementById('ok-temp').textContent='🔴';}
+    else{tts.textContent='Matin et soir';ttb.classList.remove('bb-alert');}
+  }
 }
 setInterval(checkRappelNettoyage,60000);
 
