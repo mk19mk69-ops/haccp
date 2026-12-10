@@ -145,6 +145,11 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
 /* TEMP TABS */
 .appareils{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
 .app-btn{background:white;border:3px solid var(--cbo);border-radius:12px;padding:14px 8px;cursor:pointer;text-align:center;transition:all .15s}
+.app-st{font-size:12px;font-weight:800;margin-top:6px;border-radius:8px;padding:3px 4px}
+.app-btn.manque{border-color:#D63031;background:#FFECEC}
+.app-btn.manque .app-st{background:#D63031;color:#fff}
+.app-btn.fait{border-color:#00B894;background:#E8FBF5}
+.app-btn.fait .app-st{color:#00704F}
 .app-btn.sel{border-color:var(--cb);background:var(--cbl)}
 .app-btn:active{transform:scale(.95)}
 .app-btn i{font-size:24px;color:var(--cgr);display:block;margin-bottom:4px}
@@ -406,6 +411,9 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
     </div>
 
     <!-- Choix appareil -->
+    <div class="rappel" id="temp-manque" style="border-radius:14px;border:3px solid #D63031;background:#FFECEC;margin-bottom:14px">
+      <div class="rappel-inner"><div class="rappel-icon">🚨</div><div class="rappel-txt"><div class="rappel-title" style="color:#B71C1C" id="temp-manque-title"></div><div class="rappel-sub" style="color:#B71C1C" id="temp-manque-sub"></div></div></div>
+    </div>
     <div class="etape active-step" id="etape-appareil">
       <div class="etape-header">
         <div class="etape-num">1</div>
@@ -413,11 +421,11 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
         <div class="etape-emoji">👇</div>
       </div>
       <div class="appareils">
-        <button class="app-btn" onclick="selAppareil('armoire',this)"><i class="ti ti-box"></i><span>Armoire +</span></button>
-        <button class="app-btn" onclick="selAppareil('chambre',this)"><i class="ti ti-snowflake"></i><span>Chambre froide</span></button>
-        <button class="app-btn" onclick="selAppareil('neg1',this)"><i class="ti ti-temperature-minus"></i><span>Négative 1</span></button>
-        <button class="app-btn" onclick="selAppareil('neg2',this)"><i class="ti ti-temperature-minus"></i><span>Négative 2</span></button>
-        <button class="app-btn" onclick="selAppareil('vitrine',this)"><i class="ti ti-fridge"></i><span>Vitrine</span></button>
+        <button class="app-btn" id="appbtn-armoire" onclick="selAppareil('armoire',this)"><i class="ti ti-box"></i><span>Armoire +</span><div class="app-st" id="appst-armoire"></div></button>
+        <button class="app-btn" id="appbtn-chambre" onclick="selAppareil('chambre',this)"><i class="ti ti-snowflake"></i><span>Chambre froide</span><div class="app-st" id="appst-chambre"></div></button>
+        <button class="app-btn" id="appbtn-neg1" onclick="selAppareil('neg1',this)"><i class="ti ti-temperature-minus"></i><span>Négative 1</span><div class="app-st" id="appst-neg1"></div></button>
+        <button class="app-btn" id="appbtn-neg2" onclick="selAppareil('neg2',this)"><i class="ti ti-temperature-minus"></i><span>Négative 2</span><div class="app-st" id="appst-neg2"></div></button>
+        <button class="app-btn" id="appbtn-vitrine" onclick="selAppareil('vitrine',this)"><i class="ti ti-fridge"></i><span>Vitrine</span><div class="app-st" id="appst-vitrine"></div></button>
       </div>
     </div>
 
@@ -1588,6 +1596,25 @@ function dansCreneauRappelNz(){
     urgent1x: finJournee
   };
 }
+
+var TEMP_APP=[['armoire','Armoire +'],['chambre','Chambre froide'],['neg1','Négative 1'],['neg2','Négative 2'],['vitrine','Vitrine']];
+function majStatutTemp(){
+  var todayFr=new Date().toLocaleDateString('fr-FR');
+  var manque=[];
+  TEMP_APP.forEach(function(a){
+    var n=(dbTemps[a[0]]||[]).filter(function(t){return t.date===todayFr;}).length;
+    var b=document.getElementById('appbtn-'+a[0]),st=document.getElementById('appst-'+a[0]);
+    if(!b)return;
+    if(n>0){b.classList.add('fait');b.classList.remove('manque');if(st)st.textContent='✅ Fait';}
+    else{b.classList.add('manque');b.classList.remove('fait');if(st)st.textContent='⚠️ À FAIRE';manque.push(a[1]);}
+  });
+  var bn=document.getElementById('temp-manque');
+  if(bn){
+    if(manque.length){bn.style.display='block';document.getElementById('temp-manque-title').textContent='🌡️ Température manquante !';document.getElementById('temp-manque-sub').textContent='Il manque : '+manque.join(', ');}
+    else bn.style.display='none';
+  }
+  return manque;
+}
 function checkRappelNettoyage(){
   var todayFr=new Date().toLocaleDateString('fr-FR');
   var nzOk=dbNettoyages.some(function(n){return n.date===todayFr;});
@@ -1617,12 +1644,11 @@ function checkRappelNettoyage(){
   // Check temp
   var tempOk=dbTemps['chambre'].some(function(t){return t.date===todayFr;});
   document.getElementById('ok-temp').textContent=tempOk?'✅':'⬜';
+  var manqT=majStatutTemp();
   var now2=new Date(),wd3=now2.getDay(),h3=now2.getHours();
-  var nbT=(dbTemps['chambre']||[]).filter(function(t){return t.date===todayFr;}).length;
-  var besoinT=(wd3>=2&&wd3<=6)?(h3>=15?2:(h3>=9?1:0)):0;
   var tts=document.getElementById('temp-tile-sub'),ttb=document.querySelector('.bb-temp');
   if(tts&&ttb){
-    if(nbT<besoinT){tts.innerHTML='<span class="nz-pill">⚠️ Température oubliée</span>';ttb.classList.add('bb-alert');document.getElementById('ok-temp').textContent='🔴';}
+    if(manqT.length&&wd3>=2&&wd3<=6){tts.innerHTML='<span class="nz-pill">⚠️ Température manquante : '+manqT.length+' appareil(s)</span>';ttb.classList.add('bb-alert');document.getElementById('ok-temp').textContent='🔴';}
     else{tts.textContent='Matin et soir';ttb.classList.remove('bb-alert');}
   }
 }
@@ -1646,6 +1672,7 @@ function goTask(name){
   if(name==='reception'){rcF='';rcT='';document.querySelectorAll('#screen-reception .rc-btn').forEach(function(x){x.classList.remove('sel');});['rc-produit','rc-poids','rc-temp'].forEach(function(i){document.getElementById(i).value='';});document.getElementById('rc-form').style.display='block';document.getElementById('rc-confirm').classList.remove('show');document.getElementById('rc-photo-msg').textContent='';}
   if(name==='temperature'){
     curAppareil=null;
+    majStatutTemp();
     document.querySelectorAll('.app-btn').forEach(function(b){b.classList.remove('sel');});
     document.getElementById('etape-saisie-temp').style.display='none';
     document.getElementById('confirm-temp').classList.remove('show');
