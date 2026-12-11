@@ -278,6 +278,7 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
     <div class="header-title"><i class="ti ti-meat"></i> Boucherie HACCP</div>
     <div class="header-right">
       <div class="sync-badge"><span class="sync-dot" id="syncDot"></span><span id="syncLabel">...</span></div>
+      <button class="btn-admin" id="btn-accueil" onclick="goHome()" style="display:none;background:#fff;color:#00704F;font-weight:800"><i class="ti ti-home"></i> Accueil</button>
       <button class="btn-admin" onclick="location.reload()" aria-label="Actualiser" title="Actualiser" style="padding:8px 12px"><i class="ti ti-refresh" style="font-size:18px"></i></button>
       <button class="btn-admin" onclick="ouvrirPIN()"><i class="ti ti-lock"></i> Admin</button>
     </div>
@@ -1682,11 +1683,15 @@ function initEmployeUI(){
 function goHome(){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
   document.getElementById('screen-home').classList.add('active');
+  var ba=document.getElementById('btn-accueil');if(ba)ba.style.display='none';
+  window.scrollTo(0,0);
   checkRappelNettoyage();
 }
 function goTask(name){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
   document.getElementById('screen-'+name).classList.add('active');
+  var ba=document.getElementById('btn-accueil');if(ba)ba.style.display='flex';
+  window.scrollTo(0,0);
   try{majHistorique(name);}catch(e){}
   if(name==='reception'){rcF='';rcT='';document.querySelectorAll('#screen-reception .rc-btn').forEach(function(x){x.classList.remove('sel');});['rc-produit','rc-poids','rc-temp'].forEach(function(i){document.getElementById(i).value='';});document.getElementById('rc-form').style.display='block';document.getElementById('rc-confirm').classList.remove('show');document.getElementById('rc-photo-msg').textContent='';}
   if(name==='temperature'){
