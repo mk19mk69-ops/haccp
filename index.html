@@ -489,6 +489,10 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
         <div class="task-desc">Sélectionne la fréquence</div>
       </div>
     </div>
+    <div class="pcard" style="margin:0 0 14px">
+      <div class="pct"><i class="ti ti-history" style="color:var(--cbd)"></i> Derniers nettoyages</div>
+      <div id="histo-nz-emp" style="margin-top:8px;overflow-x:auto"></div>
+    </div>
 
     <!-- RAPPEL NETTOYAGE -->
     <div class="rappel" id="rappel-nettoyage" style="border-radius:14px;border:3px solid #F59E0B;margin-bottom:14px">
@@ -568,10 +572,6 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
       <div class="cf-sub">Bien joué 👍</div>
       <button class="btn-valider btn-ok" onclick="autreNz()" style="margin-top:12px"><i class="ti ti-plus"></i> Autre fréquence</button>
       <button class="btn-valider btn-gray" onclick="goHome()" style="margin-top:8px"><i class="ti ti-home"></i> Retour accueil</button>
-    </div>
-    <div class="pcard" style="margin-top:18px">
-      <div class="pct"><i class="ti ti-history" style="color:var(--cbd)"></i> 20 derniers enregistrements</div>
-      <div id="histo-nz-emp" style="margin-top:8px;overflow-x:auto"></div>
     </div>
   </div>
 
@@ -2783,7 +2783,7 @@ async function majHistorique(name){
   }else if(name==='nettoyage'){
     var r2=await hCharge('nettoyages','select=*');
     var a2=hTriRecent(hFusion((r2||[]).slice().reverse(),dbNettoyages.slice().reverse(),function(n){return n.date+'|'+(n.heure||'')+'|'+(n.zones||'');}));
-    hTable('histo-nz-emp',['Date','Heure','Zones nettoyées'],a2.slice(0,20).map(function(n){return [n.date,n.heure||'',n.zones||''];}));
+    hTable('histo-nz-emp',['Date','Heure','Zones nettoyées'],a2.slice(0,8).map(function(n){return [n.date,n.heure||'',n.zones||''];}));
   }else if(name==='reception'){
     var r3=await hCharge('receptions','type=in.(viande,volaille)&select=*');
     var loc3=VIANDE_HIST.concat(VOLAILLE_HIST).concat(dbReceptions.filter(function(x){return x.type==='viande'||x.type==='volaille';}).slice().reverse());
