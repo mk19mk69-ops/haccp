@@ -363,7 +363,9 @@ html,body{height:100%;font-family:"DM Sans",Arial,sans-serif;background:var(--cl
           <button class="rc-btn" data-v="icm" onclick="rcPickF(this)">ICM</button>
           <button class="rc-btn" data-v="bichon" onclick="rcPickF(this)">Bichon</button>
           <button class="rc-btn" data-v="finel" onclick="rcPickF(this)">Webert</button>
+          <button class="rc-btn" data-v="__autre" onclick="rcPickF(this)" style="grid-column:1/-1">➕ Autres fournisseurs</button>
         </div>
+        <div id="rc-autre-box" style="display:none;margin-top:10px"><div class="etape-instruction">Écris le nom du fournisseur :</div><input type="text" class="big-input" id="rc-autre-nom" placeholder="ex : Ostra" style="font-size:22px"></div>
       </div>
       <div class="etape">
         <div class="etape-header"><div class="etape-num">2</div><div class="etape-title">Viande ou volaille ?</div><div class="etape-emoji">🥩</div></div>
@@ -2801,7 +2803,7 @@ async function majHistorique(name){
 }
 // ===== RÉCEPTION SIMPLIFIÉE (employés) =====
 var rcF='',rcT='',rcLastBL=null;
-function rcPickF(b){rcF=b.getAttribute('data-v');document.querySelectorAll('#rc-fourn .rc-btn').forEach(function(x){x.classList.toggle('sel',x===b);});}
+function rcPickF(b){rcF=b.getAttribute('data-v');var bx=document.getElementById('rc-autre-box');if(bx){bx.style.display=rcF==='__autre'?'block':'none';if(rcF==='__autre')document.getElementById('rc-autre-nom').focus();}document.querySelectorAll('#rc-fourn .rc-btn').forEach(function(x){x.classList.toggle('sel',x===b);});}
 function rcPickT(b){rcT=b.getAttribute('data-v');document.querySelectorAll('#rc-type .rc-btn').forEach(function(x){x.classList.toggle('sel',x===b);});}
 function rcCheckTemp(){var t=parseFloat(document.getElementById('rc-temp').value);var a=document.getElementById('rc-alerte');a.style.display=(!isNaN(t)&&t>7)?'block':'none';}
 async function rcEnregistrer(){
@@ -2809,6 +2811,7 @@ async function rcEnregistrer(){
   var w=parseFloat(document.getElementById('rc-poids').value);
   var t=parseFloat(document.getElementById('rc-temp').value);
   if(!rcF){toast('Choisis qui a livré','ko');return;}
+  var rcF0=rcF;if(rcF==='__autre'){rcF=(document.getElementById('rc-autre-nom').value||'').trim().toLowerCase();if(!rcF){rcF='__autre';toast('Écris le nom du fournisseur','ko');return;}}
   if(!rcT){toast('Choisis viande ou volaille','ko');return;}
   if(!p){toast('Écris le produit','ko');return;}
   if(isNaN(w)||w<=0){toast('Tape le poids','ko');return;}
@@ -2818,6 +2821,7 @@ async function rcEnregistrer(){
   var lot=lotAuto(rcF,dateFr);
   var r={type:rcT,lot:lot,date:dateFr,fourn:rcF,produit:p,poids:w,temp:t,origine:getOrigine(rcF,p),obs:''};
   var ok=await sbInsert('receptions',r);
+  rcF=rcF0;
   if(ok){dbReceptions.unshift(r);}
   document.getElementById('rc-form').style.display='none';
   document.getElementById('rc-confirm').classList.add('show');
@@ -2837,7 +2841,7 @@ async function rcPhotoBL(inp){
   for(var i=0;i<files.length;i++){
     msg.textContent='Envoi de la photo...';
     try{var img=await pBlCompress(files[i]);
-      var r=await sbInsert('receptions',{type:'photo_bl',date:d,fourn:rcF||'?',produit:'BL',poids:0,temp:0,lot:'photo',origine:'-',obs:JSON.stringify({img:img,bl:''})});
+      var r=await sbInsert('receptions',{type:'photo_bl',date:d,fourn:(rcF==='__autre'?(document.getElementById('rc-autre-nom').value||'').trim().toLowerCase():rcF)||'?',produit:'BL',poids:0,temp:0,lot:'photo',origine:'-',obs:JSON.stringify({img:img,bl:''})});
       if(r)ok++;}catch(e){}
   }
   inp.value='';msg.textContent=ok?('✅ '+ok+' photo(s) envoyée(s)'):'Photo en attente du réseau';
